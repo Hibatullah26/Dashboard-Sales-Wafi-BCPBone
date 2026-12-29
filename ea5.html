@@ -112,7 +112,7 @@ body,#awal{background:#fff;color:#1f2937}
 .sm #chip button[aria-pressed=true]{background:#1e7b45;border-color:#1e7b45;color:#fff}
 .sm #aksi{display:flex;flex-wrap:wrap;gap:8px}
 .sm #aksi button,.sm #hasil button{font:inherit;font-weight:600;border:1px solid #1e7b45;border-radius:10px;padding:11px 14px;background:#fff;color:#14612f}
-.sm #aksi #ekspor-pdf,.sm #hasil button{background:#1e7b45;color:#fff}.sm #aksi button[hidden]{display:none}
+.sm #aksi #ekspor-xlsx,.sm #aksi #ekspor-pdf,.sm #hasil button{background:#1e7b45;color:#fff}.sm #aksi button[hidden]{display:none}
 .sm #hasil img{display:block;width:100%;border:1px solid #e5e7eb;margin-top:8px}.sm #hasil a{display:block;color:#14612f;padding:8px 0}
 .sm h3{font-size:14px;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin:14px 0 0}
 .sm .baris{padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
@@ -134,7 +134,7 @@ body,#awal{background:#fff;color:#1f2937}
 <input id="pic" type="text" placeholder="Nama PIC" aria-label="Nama PIC" autocomplete="off"></div>
 <div id="kartu" data-draw="v5-kartu" data-source="penjualan ref_toko ref_item target_ea5"></div>
 <div id="chip" data-draw="v5-chip" data-source="penjualan ref_toko ref_item"></div>
-<div id="aksi"><button type="button" id="ekspor-pdf">📄 Export PDF</button><button type="button" id="ekspor">🖼️ Export gambar</button><label id="lbl-pisah"><input type="checkbox" id="pisah"> Pisahkan file per salesman</label></div>
+<div id="aksi"><button type="button" id="ekspor-xlsx">📊 Export Excel (ceklis A4)</button><button type="button" id="ekspor-pdf">📄 Export PDF</button><button type="button" id="ekspor">🖼️ Export gambar</button><label id="lbl-pisah"><input type="checkbox" id="pisah"> Pisahkan file per salesman</label></div>
 <p id="ekspor-pesan" class="mut" role="status"></p><div id="hasil"></div>
 <p class="mut">Toko yang tinggal 1–2 varian lagi. Di bawah nama toko: semua item yang <b>belum masuk</b> di kuartal ini. Yang tebal hijau = prioritas (paling banyak dibeli toko lain).</p>
 <div id="daftar" data-draw="v5-daftar" data-source="penjualan ref_toko ref_item"></div>
@@ -473,14 +473,64 @@ function pdf({nama,gambar}){const A=[595.28,841.89],sk=(A[0]/LBR).toFixed(5),obj
  let out='%PDF-1.4\n';const pos=obj.map((o,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return p;}),x=out.length;
  out+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${obj.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
  return new File([out],nama+'.pdf',{type:'application/pdf'});}
+// Excel ceklis A4: toko ke bawah, item ke samping; toko yang sudah masuk 2-4 varian
+const crcTab=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0;});
+function zipSimpan(files){const enc=new TextEncoder(),bagian=[],pusat=[];let pos=0;
+ const u=(...a)=>{const b=[];for(const [v,n] of a)for(let i=0;i<n;i++)b.push((v>>>(8*i))&255);return new Uint8Array(b);};
+ for(const [nama,isi] of files){const n=enc.encode(nama),d=enc.encode(isi);let c=0xFFFFFFFF;for(const x of d)c=crcTab[(c^x)&255]^(c>>>8);c=(c^0xFFFFFFFF)>>>0;
+  const inti=[[20,2],[0x800,2],[0,2],[0,2],[0x21,2],[c,4],[d.length,4],[d.length,4],[n.length,2],[0,2]];
+  bagian.push(u([0x04034b50,4],...inti),n,d);pusat.push(u([0x02014b50,4],[20,2],...inti,[0,2],[0,2],[0,2],[0,4],[pos,4]),n);pos+=30+n.length+d.length;}
+ const uk=pusat.reduce((a,b)=>a+b.length,0);return [...bagian,...pusat,u([0x06054b50,4],[0,4],[files.length,2],[files.length,2],[uk,4],[pos,4],[0,2])];}
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+const kol_=n=>(n>25?String.fromCharCode(64+Math.floor(n/26)):'')+String.fromCharCode(65+n%26);
+// gaya: 1 judul, 2 keterangan, 3 kepala, 4 kepala item tegak, 5 nama toko, 6 angka, 7 sudah masuk, 8 kotak kosong, 9 prioritas
+const GAYA=(()=>{const xf=(font,fill,border,al)=>`<xf numFmtId="0" fontId="${font}" fillId="${fill}" borderId="${border}" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" ${al}/></xf>`;
+ const font=(u,t,w)=>`<font>${t?'<b/>':''}<sz val="${u}"/><color rgb="FF${w}"/><name val="Arial"/></font>`;
+ const isi=w=>`<fill><patternFill patternType="solid"><fgColor rgb="FF${w}"/><bgColor indexed="64"/></patternFill></fill>`;
+ const g='style="thin"><color rgb="FF808080"/>';
+ return `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="6">${font(10,0,'000000')}${font(14,1,'14612F')}${font(8,0,'404040')}${font(8,1,'000000')}${font(8,0,'000000')}${font(10,1,'000000')}</fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${isi('E8EEF5')}${isi('BFBFBF')}${isi('FFF2B3')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left ${g}</left><right ${g}</right><top ${g}</top><bottom ${g}</bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(1,0,0,'')}${xf(2,0,0,'')}${xf(3,2,1,'horizontal="center" wrapText="1"')}${xf(3,2,1,'horizontal="center" textRotation="90" wrapText="1"')}${xf(4,0,1,'wrapText="1"')}${xf(5,0,1,'horizontal="center"')}${xf(2,3,1,'horizontal="center"')}${xf(0,0,1,'horizontal="center"')}${xf(0,4,1,'horizontal="center"')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;})();
+const milik=t=>{const n=pemegang(t.salesman);return SM().includes(n)?n:'Lainnya';};
+function ceklis(s,sm){const d=data5(s),e=ea5(s),laku=new Map(eligible().map(i=>[i,0]));
+ for(const t of v5semua(s))for(const i of t.beli)if(laku.has(i))laku.set(i,laku.get(i)+1);
+ const grup=KOLOM.map(()=>[]);for(const i of eligible())grup[KOLOM.findIndex(f=>f(i.toUpperCase()))].push(i);
+ for(const g of grup)g.sort((a,b)=>singkat(a).localeCompare(singkat(b),'id',{numeric:true}));
+ const item=grup.flat(),urut=[...item].sort((a,b)=>laku.get(b)-laku.get(a));
+ const toko=d.v.filter(t=>milik(t)===sm&&t.n>=2&&t.n<=4).sort((a,b)=>b.n-a.n||a.toko.localeCompare(b.toko));
+ const akhir=kol_(item.length+1),baris=[],gabung=[`A1:${akhir}1`,`A2:${akhir}2`,'A3:A4','B3:B4'];
+ const sel=(k,r,v,g)=>`<c r="${kol_(k)}${r}" s="${g}"${v===''?'/>':typeof v==='number'?`><v>${v}</v></c>`:` t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}`;
+ const br=(r,t,isi)=>baris.push(`<row r="${r}" ht="${t}" customHeight="1">${isi}</row>`);
+ const sd=document.querySelector('[data-draw=sd]').textContent,pic=document.getElementById('pic').value.trim();
+ br(1,20,sel(0,1,`Ceklis EA 5 Varian ${e.q} - ${sm}`,1));
+ br(2,24,sel(0,2,`Data s.d. ${sd}${pic?' · PIC '+pic:''} · ${toko.length} toko sudah masuk 2-4 varian. Abu ✓ = sudah masuk, kuning = prioritas. Coret kotak jika sudah masuk.`,2).replace('s="2"','s="2"'));
+ let k=2;const NMG=['TS Sweetener','HiLo','NS RTD','TS RTD'];let g3=sel(0,3,'Toko',3)+sel(1,3,'Kurang',3),g4=sel(0,4,'',3)+sel(1,4,'',3);
+ grup.forEach((g,n)=>{if(!g.length)return;g.forEach((i,j)=>{g3+=sel(k+j,3,j?'':NMG[n],3);g4+=sel(k+j,4,singkat(i),4);});if(g.length>1)gabung.push(`${kol_(k)}3:${kol_(k+g.length-1)}3`);k+=g.length;});
+ br(3,15,g3);br(4,108,g4);
+ toko.forEach((t,n)=>{const r=5+n,butuh=5-t.n,prio=urut.filter(i=>!t.beli.includes(i)).slice(0,butuh);
+  br(r,22,sel(0,r,t.toko,5)+sel(1,r,'+'+butuh,6)+item.map((i,j)=>t.beli.includes(i)?sel(2+j,r,'✓',7):sel(2+j,r,'',prio.includes(i)?9:8)).join(''));});
+ if(!toko.length)br(5,22,sel(0,5,'Tidak ada toko',5));
+ const xml=`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="4" topLeftCell="B5" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="2" width="6" customWidth="1"/><col min="3" max="${item.length+2}" width="3.6" customWidth="1"/></cols><sheetData>${baris.join('')}</sheetData><mergeCells count="${gabung.length}">${gabung.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.2" right="0.2" top="0.25" bottom="0.35" header="0.1" footer="0.15"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="${toko.length>30?2:1}"/><headerFooter><oddFooter>&amp;R&amp;8Halaman &amp;P/&amp;N</oddFooter></headerFooter></worksheet>`;
+ return {xml,sm,n:toko.length,q:e.q.slice(0,2)};}
+function excel(daftar,s){const semua=daftar.map(sm=>ceklis(s,sm)),isi=semua.filter(l=>l.n),lembar=isi.length?isi:semua.slice(0,1),nm=lembar.map(l=>pendekSm(l.sm)),unik=nm.map((n,i)=>(nm.indexOf(n)<i?n+' '+(i+1):n).replace(/[\[\]:*?\/\\]/g,' ').slice(0,31));
+ const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships',CT='application/vnd.openxmlformats-officedocument.spreadsheetml';
+ const rel=a=>`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${a.map(([t,x],i)=>`<Relationship Id="rId${i+1}" Type="${R}/${t}" Target="${x}"/>`).join('')}</Relationships>`;
+ const files=[['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${CT}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${CT}.styles+xml"/>${lembar.map((l,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${CT}.worksheet+xml"/>`).join('')}</Types>`],
+  ['_rels/.rels',rel([['officeDocument','xl/workbook.xml']])],
+  ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${unik.map((n,i)=>`<sheet name="${esc(n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${unik.map((n,i)=>`<definedName name="_xlnm.Print_Titles" localSheetId="${i}">'${esc(n.replace(/'/g,"''"))}'!$3:$4</definedName>`).join('')}</definedNames></workbook>`],
+  ['xl/_rels/workbook.xml.rels',rel([...lembar.map((l,i)=>['worksheet',`worksheets/sheet${i+1}.xml`]),['styles','styles.xml']])],
+  ['xl/styles.xml',GAYA],...lembar.map((l,i)=>[`xl/worksheets/sheet${i+1}.xml`,l.xml])];
+ const nama=`Ceklis EA 5 Varian ${lembar[0].q} - ${lembar.length>1?'Semua':unik[0]}.xlsx`;
+ return new File(zipSimpan(files),nama,{type:CT+'.sheet'});}
 function bersih(){document.getElementById('hasil').replaceChildren();document.getElementById('ekspor-pesan').textContent='';}
 async function ekspor(jenis){const n=now();if(!n)return;const pesan=document.getElementById('ekspor-pesan'),hasil=document.getElementById('hasil');bersih();pesan.textContent='Membuat file…';
- try{const daftar=!pilihan&&document.getElementById('pisah').checked?data5(n.s).grup.map(a=>a[0]).filter(x=>x!=='Lainnya'):[pilihan];
-  const files=[];for(const sm of daftar){const h_=susun(n.s,sm);if(jenis==='pdf')files.push(pdf(h_));else files.push(...await png(h_));}
-  hasil.replaceChildren(...files.flatMap(f=>{const u=URL.createObjectURL(f),a=el_('a','Unduh '+f.name);a.href=u;a.download=f.name;if(jenis==='pdf')return [a];const i=el_('img');i.src=u;i.alt=f.name;return [i,a];}));
+ try{const pisah=!pilihan&&document.getElementById('pisah').checked,semuaSm=[...SM().slice().sort(),'Lainnya'];
+  const daftar=pisah?(jenis==='xlsx'?semuaSm:data5(n.s).grup.map(a=>a[0]).filter(x=>x!=='Lainnya')):[pilihan];
+  const files=[];if(jenis==='xlsx'){if(pisah)for(const sm of daftar){if(ceklis(n.s,sm).n)files.push(excel([sm],n.s));}else files.push(excel(pilihan?[pilihan]:semuaSm,n.s));}
+  else for(const sm of daftar){const h_=susun(n.s,sm);if(jenis==='pdf')files.push(pdf(h_));else files.push(...await png(h_));}
+  hasil.replaceChildren(...files.flatMap(f=>{const u=URL.createObjectURL(f),a=el_('a','Unduh '+f.name);a.href=u;a.download=f.name;if(jenis!=='png')return [a];const i=el_('img');i.src=u;i.alt=f.name;return [i,a];}));
   pesan.textContent=`${files.length} file siap. Kalau menu bagikan tidak muncul, ketuk "Bagikan" atau "Unduh".`;
   if(navigator.canShare?.({files})){const bagi=()=>navigator.share({files}).catch(()=>{}),b=el_('button','Bagikan');b.type='button';b.onclick=bagi;hasil.prepend(b);await bagi();}
  }catch(x){pesan.textContent='File tidak bisa dibuat: '+x.message;}}
+document.getElementById('ekspor-xlsx').addEventListener('click',()=>ekspor('xlsx'));
 document.getElementById('ekspor-pdf').addEventListener('click',()=>ekspor('pdf'));
 document.getElementById('ekspor').addEventListener('click',()=>ekspor('png'));
 document.getElementById('pisah').addEventListener('change',bersih);
