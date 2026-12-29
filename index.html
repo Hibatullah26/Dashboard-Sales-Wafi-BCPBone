@@ -100,7 +100,7 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 .sm .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}
 .sm .filters select{font-size:11px;padding:4px 2px;min-width:0;width:100%;height:28px}
 .sm .kpis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0}
-.sm .kpis .card{grid-column:span 3}.sm .kpis #k-ea,.sm .kpis #k-sku,.sm .kpis #k-line{grid-column:span 4}
+.sm .kpis .card{grid-column:span 4}
 .sm .kpis .card{padding:4px 1px;text-align:center;font-size:9.5px;letter-spacing:0;border-radius:8px;overflow:hidden}
 .sm .kpis .big{font-size:15px;margin:2px 0 0;white-space:nowrap}.sm .kpis .card>.mut{display:block;font-size:10px}
 .sm #ket-kpi{margin:4px 0;font-size:9.5px}
@@ -124,12 +124,14 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 </div>
 <div class="kpis">
 <div class="card" id="k-omset">Omset<span class="big" data-draw="omset" data-source="penjualan">—</span><span class="mut" data-draw="capai" data-source="penjualan target target_atur"></span></div>
+<div class="card" id="k-omp">Omset Polos<span class="big" data-draw="omp" data-source="penjualan">—</span><span class="mut" data-draw="ompket" data-source="penjualan target target_atur"></span></div>
+<div class="card" id="k-omn">Omset Non Polos<span class="big" data-draw="omn" data-source="penjualan">—</span><span class="mut" data-draw="omnket" data-source="penjualan target target_atur"></span></div>
 <div class="card" id="k-growth">YoY<span class="big" data-draw="yoy" data-source="penjualan">—</span></div>
 <div class="card" id="k-ytd">YTD<span class="big" data-draw="ytd" data-source="penjualan">—</span></div>
 <div class="card" id="k-avg">AVG<span class="big" data-draw="avg" data-source="penjualan">—</span></div>
 <div class="card" id="k-ea">EA/RO<span class="big" data-draw="ea" data-source="penjualan">—</span></div>
-<div class="card" id="k-sku">EA5<span class="big" data-draw="e5" data-source="penjualan target_ea5">—</span><span class="mut" data-draw="e5ket" data-source="penjualan target_ea5"></span></div>
-<div class="card" id="k-line">Line<span class="big" data-draw="line" data-source="penjualan">—</span></div>
+<div class="card" id="k-sku">EA 5 Varian<span class="big" data-draw="e5" data-source="penjualan target_ea5">—</span><span class="mut" data-draw="e5ket" data-source="penjualan target_ea5"></span></div>
+<div class="card" id="k-line">Line/EA - Line/RO<span class="big" data-draw="line" data-source="penjualan">—</span></div>
 </div>
 <p class="mut" id="ket-kpi" data-draw="call" data-source="penjualan target target_atur kunjungan"></p>
 <section class="card" id="tren"><h2>Omset bulanan vs target</h2>
@@ -270,6 +272,10 @@ const put=(name,fn)=>dash.draw(name,el=>{const n=now();el.classList.remove('dash
 const tone=(el,v,ok)=>{el.classList.toggle('good',v!=null&&v>=ok);el.classList.toggle('bad',v!=null&&v<ok);};
 put('ringkas',(el,{x})=>{el.textContent=`${lab(F.bulan)}: omset ${rp(x.om)}, ${pc(x.capai)} dari target, growth YoY ${sg(x.yoy)}.`;});
 put('omset',(el,{x})=>{el.textContent=rp(x.om).replace('Rp','');});
+for(const [n,k,polos] of [['omp','p',true],['omn','n',false]]){
+ const om=(s,m)=>d3.sum(fil(s).filter(r=>r.i===m&&!!r.polos===polos),r=>r.omset);
+ put(n,(el,{s})=>{el.textContent=rp(om(s,idx(F.bulan))).replace('Rp','');});
+ put(n+'ket',(el,{s,t})=>{const m=idx(F.bulan),tg=t?pnFil(m)?.[k]||0:0,c=tg?om(s,m)/tg:null;el.textContent=c==null?'':pc(c);tone(el,c,1);});}
 put('capai',(el,{x})=>{el.textContent=x.tg?pc(x.capai):'';tone(el,x.capai,1);});
 put('yoy',(el,{x})=>{el.textContent=sg(x.yoy);tone(el,x.yoy,0);});
 put('ytd',(el,{x})=>{el.textContent=sg(x.ytd);tone(el,x.ytd,0);});
@@ -279,7 +285,7 @@ put('ea',(el,{x})=>{const ro=!F.kabupaten&&!F.brand&&RO_SALESMAN_KARTU[F.salesma
 const d1=v=>v==null?'–':v.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
 const ecHari=r=>{const h=new Set(r.map(x=>x.salesman+'|'+x.i+'|'+x.tgl)).size;return h?d3.sum(r,x=>x.ec)/h:null;};
 put('call',(el,{s,x})=>{const k=get('kunjungan'),r=k?fil(k,false).filter(r=>r.i===idx(F.bulan)):null,e=ea5(s);
- el.textContent=[x.tg?'Target '+rp(x.tg):'',r?`EC ${d3.sum(r,r=>r.ec)} · EC/hari ${d1(ecHari(r))}`:'','EA5 '+e.q.split(' ')[0],'Line/EA·RO Traditional'].filter(Boolean).join(' · ');});
+ el.textContent=[x.tg?'Target '+rp(x.tg):'',r?`EC ${d3.sum(r,r=>r.ec)} · EC/hari ${d1(ecHari(r))}`:'','EA5 '+e.q.split(' ')[0],'Line dari item Traditional'].filter(Boolean).join(' · ');});
 // EA 5 Varian: dihitung per kuartal, dari awal kuartal s.d. bulan dipilih
 function ea5(s){const m=idx(F.bulan),awal=m-m%3,q=F.bulan.slice(0,4)+'-Q'+(Math.floor(m%12/3)+1);
  const sum=d3.rollup(fil(s,false).filter(r=>r.i>=awal&&r.i<=m&&r.h4),v=>d3.sum(v,r=>r.omset),r=>r.toko,r=>r.sku);
@@ -287,7 +293,7 @@ function ea5(s){const m=idx(F.bulan),awal=m-m%3,q=F.bulan.slice(0,4)+'-Q'+(Math.
  return {ach:[...sum.values()].filter(o=>[...o.values()].filter(v=>v>0).length>=5).length,tg,q:q.slice(5)+' '+q.slice(0,4),dari:NM[awal%12],sampai:NM[m%12]};}
 put('e5',(el,{s})=>{const e=ea5(s);el.textContent=`${e.ach}/${e.tg||'–'}`;tone(el,e.tg?e.ach:null,e.tg);});
 put('e5ket',(el,{s})=>{const e=ea5(s);el.textContent=e.tg?pc(e.ach/e.tg):'';});
-put('line',(el,{x})=>{el.textContent=`${d1(x.lea)}·${d1(x.lro)}`;});
+put('line',(el,{x})=>{el.textContent=`${d1(x.lea)} - ${d1(x.lro)}`;});
 ['bulan','kabupaten','salesman','brand'].forEach(k=>dash.draw('f-'+k,sel=>{const s=get('penjualan');if(!s)return;
  let v=[...new Set((k==='salesman'&&F.kabupaten?s.filter(r=>r.kabupaten===F.kabupaten):s).map(r=>r[k]))].sort();
  if(k==='bulan')v=v.filter(b=>b>='2026').reverse();
@@ -297,7 +303,7 @@ put('line',(el,{x})=>{el.textContent=`${d1(x.lea)}·${d1(x.lro)}`;});
  if(k!=='bulan')o.unshift(new Option(k[0].toUpperCase()+k.slice(1),''));
  sel.replaceChildren(...o);sel.value=F[k];
  sel.onchange=()=>{F[k]=sel.value;if(k==='bulan')dipilih=true;if(k==='kabupaten'){F.salesman='';dash.draw('f-salesman');}redraw();};}));
-const ALL=['ringkas','omset','capai','yoy','ytd','avg','ea','call','e5','e5ket','line','chart','rows','ins-ringkas','ins-tren','ins-rinci'];
+const ALL=['ringkas','omset','omp','ompket','omn','omnket','capai','yoy','ytd','avg','ea','call','e5','e5ket','line','chart','rows','ins-ringkas','ins-tren','ins-rinci'];
 const show=(id,on)=>document.querySelectorAll('#'+id).forEach(e=>{e.hidden=!on;});
 const el_=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 async function save(dim,nama,bulan,inp){
