@@ -99,13 +99,14 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 .sm header{margin:-8px -8px 0;padding:8px}.sm header h1{font-size:17px;margin:0}.sm header p{margin:0;font-size:10.5px}.sm header p[data-draw=ringkas]{display:none}
 .sm .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}
 .sm .filters select{font-size:11px;padding:4px 2px;min-width:0;width:100%;height:28px}
-.sm .kpis{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1.2fr .85fr 1.1fr;gap:3px;margin:0}
-.sm .kpis .card{padding:4px 1px;text-align:center;font-size:8.5px;letter-spacing:0;border-radius:8px;overflow:hidden}
-.sm .kpis .big{font-size:11px;margin:2px 0 0;white-space:nowrap}.sm .kpis .card>.mut{display:block;font-size:9px}
+.sm .kpis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0}
+.sm .kpis .card{grid-column:span 3}.sm .kpis #k-ea,.sm .kpis #k-sku,.sm .kpis #k-line{grid-column:span 4}
+.sm .kpis .card{padding:4px 1px;text-align:center;font-size:9.5px;letter-spacing:0;border-radius:8px;overflow:hidden}
+.sm .kpis .big{font-size:15px;margin:2px 0 0;white-space:nowrap}.sm .kpis .card>.mut{display:block;font-size:10px}
 .sm #ket-kpi{margin:4px 0;font-size:9.5px}
 .sm .card{padding:8px}.sm h2{margin:0 0 2px;font-size:11px}.sm #tren p{margin:0 0 2px}
 .sm th,.sm td{padding:4px 5px}.sm .tabs button,.sm .ke{padding:3px 9px;font-size:11px}
-@media (min-width:600px){.sm .kpis .big{font-size:15px}.sm .kpis .card{font-size:10px}}
+@media (min-width:600px){.sm .kpis .big{font-size:17px}.sm .kpis .card{font-size:10px}}
 </style>
 </head>
 <body>
@@ -215,7 +216,7 @@ const lab=b=>NM[+b.slice(5)-1]+' '+b.slice(0,4);
 const idx=b=>(+b.slice(0,4)-2024)*12+ +b.slice(5)-1;
 const rp=v=>v>=1e9?'Rp'+(v/1e9).toLocaleString('id-ID',{maximumFractionDigits:2})+' M':'Rp'+(v/1e6).toLocaleString('id-ID',{maximumFractionDigits:1})+' jt';
 const pc=v=>v==null?'–':(v*100).toLocaleString('id-ID',{maximumFractionDigits:1})+'%';
-const sg=v=>v==null?'–':(v>0?'+':'')+pc(v);
+const sg=v=>{if(v==null||!isFinite(v))return '–';const n=Math.round(v*100);return (n>0?'+':'')+n+'%';};
 let cache={};
 const angka=r=>({...r,i:idx(r.bulan),omset:+r.omset,sub:r.sub,target:+r.target,polos:+r.polos,non:+r.non,h4:+r.h4,call:+r.call,ec:+r.ec});
 let dipilih=false;
