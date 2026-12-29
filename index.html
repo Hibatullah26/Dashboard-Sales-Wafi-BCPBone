@@ -78,6 +78,9 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 .sm #atur>summary{cursor:pointer;color:var(--emas);text-transform:uppercase;letter-spacing:.08em;font-weight:var(--cds-font-weight-medium)}
 .sm #atur[open]>summary{margin-bottom:var(--cds-gap-sm)}
 .sm #u-bulan{margin-bottom:var(--cds-gap-sm)}
+.sm #ke-target{margin-left:6px}.sm #ke-target[hidden],.sm #jenis[hidden]{display:none}
+.sm table.tanpa-target tr>:nth-child(n+6):nth-child(-n+8){display:none}
+@media (orientation:landscape) and (max-height:500px){.sm #rincian{padding-left:8px;padding-right:8px}.sm #rincian th,.sm #rincian td{padding:5px 4px}.sm #rincian thead th{white-space:normal;vertical-align:bottom}}
 .sm .ke{font:inherit;color:var(--emas);background:none;border:1px solid var(--emas);border-radius:999px;padding:4px 12px;margin:4px 0 8px;cursor:pointer}
 .sm td.lebih,.sm td.lebih:first-child{text-align:left;position:static}.sm .perluas{position:sticky;left:var(--cds-pad-md);font:inherit;color:inherit;background:none;border:1px solid var(--color-border-line);border-radius:999px;padding:var(--cds-pad-xs) var(--cds-pad-md)}
 .sm #atur td input{width:7.2em;padding:4px}
@@ -123,6 +126,7 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 <section class="card" id="rincian"><h2>Rincian</h2>
 <div class="tabs"><button type="button" class="t" data-t="kabupaten" aria-pressed="false">Kabupaten</button><button type="button" class="t" data-t="salesman" aria-pressed="true">Salesman</button><button type="button" class="t" data-t="toko" aria-pressed="false">Toko</button><button type="button" class="t" data-t="brand" aria-pressed="false">Brand</button><button type="button" class="t" data-t="sku" aria-pressed="false">Item</button></div>
 <button type="button" class="ke" id="ke-atur">⚙️ Setting Target</button>
+<button type="button" class="ke" id="ke-target" aria-pressed="false">🙈 Sembunyikan target</button>
 <details class="ins" data-k="rinci" open><summary>💡 Insight &amp; aksi</summary><ul data-draw="ins-rinci" data-source="penjualan target target_atur kunjungan"></ul></details>
 <input id="cari" type="search" placeholder="Cari nama toko, item, brand…" aria-label="Cari di rincian" autocomplete="off">
 <div class="tabs" id="jenis" hidden><button type="button" class="j" data-j="" aria-pressed="true">Semua</button><button type="button" class="j" data-j="trad" aria-pressed="false">Traditional</button><button type="button" class="j" data-j="mod" aria-pressed="false">Modern</button></div>
@@ -369,7 +373,12 @@ for(const d of document.querySelectorAll('.sm details.ins')){const key='ins-'+d.
  try{if(localStorage.getItem(key)==='0')d.open=false;}catch{}
  d.addEventListener('toggle',()=>{try{localStorage.setItem(key,d.open?'1':'0');}catch{}});}
 const redraw=()=>ALL.forEach(n=>dash.draw(n));
-for(const b of document.querySelectorAll('.sm .t:not(.u)'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const h of document.querySelectorAll('tr[data-h]:not([data-h^=u-])'))h.hidden=h.dataset.h!==tab;for(const h of document.querySelectorAll('#jenis'))h.hidden=tab!=='sku';for(const c of document.querySelectorAll('#cari'))c.value='';for(const c of document.querySelectorAll('.sm .t:not(.u)'))c.setAttribute('aria-pressed',c===b);dash.draw('rows');dash.draw('ins-rinci');});
+let tanpaTarget=false;try{tanpaTarget=localStorage.getItem('tanpa-target')==='1';}catch{}
+function aturTarget(){const b=document.getElementById('ke-target');b.hidden=tab!=='salesman';b.setAttribute('aria-pressed',tanpaTarget);b.textContent=tanpaTarget?'👁 Tampilkan target':'🙈 Sembunyikan target';
+ document.querySelector('#rincian table').classList.toggle('tanpa-target',tanpaTarget&&tab==='salesman');}
+document.getElementById('ke-target').addEventListener('click',()=>{tanpaTarget=!tanpaTarget;try{localStorage.setItem('tanpa-target',tanpaTarget?'1':'0');}catch{}aturTarget();});
+aturTarget();
+for(const b of document.querySelectorAll('.sm .t:not(.u)'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const h of document.querySelectorAll('tr[data-h]:not([data-h^=u-])'))h.hidden=h.dataset.h!==tab;for(const h of document.querySelectorAll('#jenis'))h.hidden=tab!=='sku';for(const c of document.querySelectorAll('#cari'))c.value='';for(const c of document.querySelectorAll('.sm .t:not(.u)'))c.setAttribute('aria-pressed',c===b);aturTarget();dash.draw('rows');dash.draw('ins-rinci');});
 // RO khusus monitoring ini, angka dari user
 const RO_SALESMAN=RO_SALESMAN_KARTU;
 const SUB={NutriSari:['NS Traditional','NS RTD','NS Modern'],HiLo:['Hilo Traditional','Hilo School','Hilo Teen','Hilo Active','Hilo Gold','Hilo Platinum','Hilo RTD','Hilo Lainnya'],'Tropicana Slim':['TS SWT','TS Kuning Non SWT','TS Merah','TS Biru'],'L-Men':['L-Men Powder','L-Men RTD']};
