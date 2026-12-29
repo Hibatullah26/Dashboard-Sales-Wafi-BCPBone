@@ -95,27 +95,48 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 </style>
 <style>#awal{padding:calc(32px + env(safe-area-inset-top)) 20px}#awal[hidden],#ganti[hidden]{display:none}#awal input{font-size:16px;margin:16px 0}
 .sm[hidden]{display:none!important}#ganti{display:block;margin:0 auto calc(24px + env(safe-area-inset-bottom));background:none;color:#93a3bd;border:1px solid #22314f;border-radius:999px;padding:6px 14px;font:inherit}</style>
+<style>
+body,#awal{background:#fff;color:#1f2937}
+.sm{--biru:#1e7b45;--emas:#14612f;--color-fg:#1f2937;--color-fg-muted:#6b7280;--color-bg:#fff;--color-panel:#fff;--color-border-line:#e5e7eb;--color-ok:#1e7b45;--color-bad:#c0262d;--cds-text-secondary:#6b7280;--cds-chart-grid:#e5e7eb;color-scheme:light;gap:12px}
+.sm header{background:#fff;border-bottom:3px solid #1e7b45;margin:0;padding:4px 0 10px}
+.sm header h1{color:#14612f;font-family:var(--font-anthropic-sans);font-weight:700}
+.sm select,.sm input,.sm #pic{background:#fff;color:#1f2937;border:1px solid #d1d5db;border-radius:8px;font:inherit;font-size:16px;padding:8px}
+.sm .filters{grid-template-columns:1fr 1fr}
+.sm #pic{min-width:0;width:100%;box-sizing:border-box}
+.sm #kartu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sm .k{border:1px solid #e5e7eb;border-radius:10px;padding:8px}
+.sm .k span{display:block;font-size:11px;color:#6b7280}.sm .k b{display:block;font-size:20px}.sm .k small{font-weight:600}
+.sm .hijau{color:#1e7b45}.sm .merah{color:#c0262d}
+.sm #chip{display:flex;flex-wrap:wrap;gap:6px}
+.sm #chip button{font:inherit;border:1px solid #d1d5db;border-radius:999px;background:#fff;color:#1f2937;padding:7px 14px}
+.sm #chip button[aria-pressed=true]{background:#1e7b45;border-color:#1e7b45;color:#fff}
+.sm #aksi{display:flex;flex-wrap:wrap;gap:8px}
+.sm #aksi button,.sm #hasil button{font:inherit;font-weight:600;border:1px solid #1e7b45;border-radius:10px;padding:11px 14px;background:#fff;color:#14612f}
+.sm #aksi #ekspor,.sm #hasil button{background:#1e7b45;color:#fff}.sm #aksi button[hidden]{display:none}
+.sm #hasil img{display:block;width:100%;border:1px solid #e5e7eb;margin-top:8px}.sm #hasil a{display:block;color:#14612f;padding:8px 0}
+.sm h3{font-size:14px;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin:14px 0 0}
+.sm .baris{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sm .baris strong{color:#14612f}
+.sm .lencana{display:inline-block;border-radius:5px;padding:0 6px;color:#fff;font-weight:700}.sm .b1{background:#1e7b45}.sm .b2{background:#e5a00d}
+.sm .card{border-radius:10px}.sm #upd button{color:#14612f}
+#ganti{color:#6b7280;border-color:#d1d5db}
+</style>
 </head>
 <body>
 <div id="awal" hidden><h1>Monitoring EA 5 Varian</h1><p>Data belum ada di HP ini. Pilih file <b>data-sales.dat</b> satu kali. File hanya disimpan di HP ini dan tidak dikirim ke mana pun.</p>
 <input type="file" id="file-data" aria-label="File data"><p id="awal-pesan"></p></div>
 <button type="button" id="ganti" hidden>Ganti file data</button>
 <div class="sm" hidden>
-<header><h1>EA 5 Varian</h1>
-<p class="mut">BCP Bone · omset bersih · data s.d. <span data-draw="sd" data-source="update">—</span></p></header>
-<div class="filters">
-<select class="dash-select f" data-k="bulan" aria-label="Bulan" data-draw="f-bulan" data-source="penjualan"></select>
-<select class="dash-select f" data-k="kabupaten" aria-label="Kabupaten" data-draw="f-kabupaten" data-source="penjualan"></select>
-<select class="dash-select f" data-k="salesman" aria-label="Salesman" data-draw="f-salesman" data-source="penjualan"></select>
-</div>
-<section class="card" id="v5"><h2>Monitoring EA 5 Varian</h2>
-<p class="mut" data-draw="v5-ket" data-source="penjualan ref_toko ref_item target_ea5"></p>
-<div data-draw="v5-ringkas" data-source="penjualan ref_toko ref_item target_ea5"></div>
-<div class="tabs"><button type="button" class="v" data-v="toko" aria-pressed="true">Toko</button><button type="button" class="v" data-v="salesman" aria-pressed="false">Salesman</button><button type="button" class="v" data-v="item" aria-pressed="false">Item</button></div>
-<div id="v5-saring"><div class="tabs"><button type="button" class="s" data-s="hampir" aria-pressed="true">Hampir (3–4)</button><button type="button" class="s" data-s="jauh" aria-pressed="false">1–2</button><button type="button" class="s" data-s="nol" aria-pressed="false">Belum beli</button><button type="button" class="s" data-s="ach" aria-pressed="false">Sudah 5+</button><button type="button" class="s" data-s="" aria-pressed="false">Semua</button></div>
-<input id="cari5" type="search" placeholder="Cari nama toko…" aria-label="Cari toko EA 5 Varian" autocomplete="off">
-<p class="mut">Ketuk toko untuk melihat item yang sudah dan belum dibeli.</p></div>
-<div class="scroll" data-draw="v5-tabel" data-source="penjualan ref_toko ref_item"></div></section>
+<header><h1 data-draw="v5-judul" data-source="penjualan">Kejar EA 5 Varian</h1>
+<p class="mut">BCP Bone · data s.d. <span data-draw="sd" data-source="update">—</span></p></header>
+<div class="filters"><select class="dash-select f" data-k="bulan" aria-label="Bulan" data-draw="f-bulan" data-source="penjualan"></select>
+<input id="pic" type="text" placeholder="Nama PIC" aria-label="Nama PIC" autocomplete="off"></div>
+<div id="kartu" data-draw="v5-kartu" data-source="penjualan ref_toko ref_item target_ea5"></div>
+<div id="chip" data-draw="v5-chip" data-source="penjualan ref_toko ref_item"></div>
+<div id="aksi"><button type="button" id="ekspor">📤 Export gambar</button><button type="button" id="ekspor-tiap">Satu file per salesman</button></div>
+<p id="ekspor-pesan" class="mut" role="status"></p><div id="hasil"></div>
+<p class="mut">Toko yang tinggal 1–2 varian lagi. Saran = item paling banyak dibeli toko lain di kuartal ini yang <b>belum dibeli</b> toko tersebut.</p>
+<div id="daftar" data-draw="v5-daftar" data-source="penjualan ref_toko ref_item"></div>
 <details class="card" id="upd"><summary>🔄 Update database</summary>
 <p class="mut">Pilih file rekap penjualan (.xlsb atau .xlsx, boleh berisi semua cabang). Halaman ini mengambil cabang BONE saja, membuang barang bonus dan akun internal, menyamakan nama toko dan item, lalu menampilkan ringkasannya. Data baru berubah setelah Anda ketuk Simpan.</p>
 <p class="mut">Bulan yang dicentang diganti seluruhnya, jadi isi file harus lengkap dari tanggal 1 bulan itu. File asli tidak ikut diunggah, hanya hasil ringkasan cabang Bone.</p>
@@ -123,7 +144,7 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 <div data-draw="up-hasil" data-source="penjualan kunjungan update ref_toko ref_item"></div>
 <div data-draw="up-riwayat" data-source="update"></div></details>
 <details class="card"><summary>Arti istilah</summary>
-<p class="mut">EA 5 Varian: toko selain H4 yang membeli minimal 5 dari 18 item dalam satu kuartal (dihitung s.d. bulan terpilih). Satu toko masuk ke salesman transaksi terakhirnya. Belum beli: transaksi dalam 6 bulan terakhir, tetapi belum membeli satu pun dari 18 item di kuartal itu. Target hanya untuk total cabang.</p></details>
+<p class="mut">EA 5 Varian: toko selain H4 yang membeli minimal 5 dari 18 item dalam satu kuartal (dihitung s.d. bulan terpilih). Satu toko masuk ke salesman transaksi terakhirnya. +1 berarti cukup 1 item lagi, +2 perlu 2 item. Target hanya untuk total cabang.</p></details>
 </div>
 <div id="muat">Memuat data…</div>
 <script src="d3.min.js"></script>
@@ -265,7 +286,7 @@ put('line',(el,{x})=>{el.textContent=`${d1(x.lea)} · ${d1(x.lro)}`;});
  if(k!=='bulan')o.unshift(new Option('Semua '+k,''));
  sel.replaceChildren(...o);sel.value=F[k];
  sel.onchange=()=>{F[k]=sel.value;if(k==='bulan')dipilih=true;if(k==='kabupaten'){F.salesman='';dash.draw('f-salesman');}redraw();};}));
-const ALL=['v5-ket','v5-ringkas','v5-tabel','ringkas','omset','capai','yoy','ytd','avg','ea','call','e5','e5ket','line','chart','rows','ins-ringkas','ins-tren','ins-rinci'];
+const ALL=['v5-judul','v5-kartu','v5-chip','v5-daftar','ringkas','omset','capai','yoy','ytd','avg','ea','call','e5','e5ket','line','chart','rows','ins-ringkas','ins-tren','ins-rinci'];
 const show=(id,on)=>document.querySelectorAll('#'+id).forEach(e=>{e.hidden=!on;});
 const el_=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
 async function save(dim,nama,bulan,inp){
@@ -358,40 +379,87 @@ for(const d of document.querySelectorAll('.sm details.ins')){const key='ins-'+d.
  d.addEventListener('toggle',()=>{try{localStorage.setItem(key,d.open?'1':'0');}catch{}});}
 const redraw=()=>ALL.forEach(n=>dash.draw(n));
 for(const b of document.querySelectorAll('.sm .t:not(.u)'))b.addEventListener('click',()=>{tab=b.dataset.t;for(const h of document.querySelectorAll('tr[data-h]:not([data-h^=u-])'))h.hidden=h.dataset.h!==tab;for(const h of document.querySelectorAll('#jenis'))h.hidden=tab!=='sku';for(const c of document.querySelectorAll('#cari'))c.value='';for(const c of document.querySelectorAll('.sm .t:not(.u)'))c.setAttribute('aria-pressed',c===b);dash.draw('rows');dash.draw('ins-rinci');});
-// Monitoring EA 5 Varian
-let v5tab='toko',v5saring='hampir',v5lebih=1;const v5buka=new Set();
-const KEL={ach:t=>t.n>=5,hampir:t=>t.n===3||t.n===4,jauh:t=>t.n===1||t.n===2,nol:t=>!t.n};
-put('v5-ket',(el,{s})=>{const e=ea5(s);el.textContent=`${e.q} (${e.dari}${e.sampai!==e.dari?'–'+e.sampai:''}) · toko non-H4 yang membeli minimal 5 dari ${eligible().length} item dalam satu kuartal. Ikut filter bulan, kabupaten, dan salesman.`;});
-put('v5-ringkas',(el,{s})=>{const e=ea5(s),v=v5toko(s),n=k=>v.filter(KEL[k]).length;
- const a=el_('p',`Achieve ${e.ach}${e.tg?` / ${e.tg} toko (${pc(e.ach/e.tg)})`:' toko'}`,'angka');
- const b=el_('p',e.tg?(e.ach>=e.tg?`Target tercapai, lebih ${e.ach-e.tg} toko.`:`Kurang ${e.tg-e.ach} toko. Yang hampir (3–4 item): ${n('hampir')} toko.`):'Target hanya ada untuk total cabang.','mut');
- el.replaceChildren(a,b);});
-const tabel=(kepala,isi_)=>{const t=el_('table'),h=el_('thead'),tr=el_('tr');tr.append(...kepala.map(k=>el_('th',k)));h.append(tr);const b=el_('tbody');b.append(...isi_);t.append(h,b);return t;};
-const brs=(cells)=>{const tr=el_('tr');for(const c of cells)tr.append(c instanceof Node?c:el_('td',c));return tr;};
-put('v5-tabel',(el,{s})=>{const v=v5toko(s),list5=eligible();
- if(v5tab==='salesman'){const g=[...d3.group(v,t=>t.salesman)].filter(([k])=>k in CFG.ro||!Object.keys(CFG.ro).length).map(([k,x])=>[k,...['ach','hampir','jauh','nol'].map(c=>x.filter(KEL[c]).length)]).sort((a,b)=>b[1]-a[1]);
-  const lain_=v.filter(t=>Object.keys(CFG.ro).length&&!(t.salesman in CFG.ro));
-  if(lain_.length)g.push(['Lainnya',...['ach','hampir','jauh','nol'].map(c=>lain_.filter(KEL[c]).length)]);
-  g.push(['Total',...['ach','hampir','jauh','nol'].map(c=>v.filter(KEL[c]).length)]);
-  el.replaceChildren(tabel(['Salesman','5+','3–4','1–2','Belum'],g.map(brs)));return;}
- if(v5tab==='item'){const beli=v.filter(t=>t.n),hp=v.filter(KEL.hampir);
-  const g=list5.map(i=>[i,beli.filter(t=>t.beli.includes(i)).length,hp.filter(t=>!t.beli.includes(i)).length]).sort((a,b)=>b[1]-a[1]);
-  el.replaceChildren(tabel(['Item','Toko beli','Peluang di toko hampir'],g.map(a=>brs([a[0],a[1],a[2]]))));return;}
- const q=document.getElementById('cari5').value.trim().toLowerCase();
- const hit=v.filter(t=>q?t.toko.toLowerCase().includes(q):!v5saring||KEL[v5saring](t)).sort((a,b)=>b.n-a.n||a.toko.localeCompare(b.toko));
- if(!hit.length){el.replaceChildren(el_('p','Tidak ada toko di kelompok ini.','mut'));return;}
- const rows=hit.slice(0,30*v5lebih).flatMap(t=>{const td=el_('td'),bt=el_('button',(v5buka.has(t.toko)?'▾ ':'▸ ')+t.toko,'buka');bt.type='button';bt.setAttribute('aria-expanded',v5buka.has(t.toko));td.append(bt);
-  const tr=brs([td,t.n+' item',t.n>=5?'✓':String(5-t.n),t.salesman]);tr.onclick=()=>{v5buka.has(t.toko)?v5buka.delete(t.toko):v5buka.add(t.toko);dash.draw('v5-tabel');};
-  if(!v5buka.has(t.toko))return [tr];
-  const d=el_('td',null,'lebih rinci');d.colSpan=4;
-  for(const [judul,isinya] of [['Sudah dibeli',t.beli],['Belum dibeli',list5.filter(i=>!t.beli.includes(i))]]){d.append(el_('b',`${judul} (${isinya.length})`));const ul=el_('ul');ul.append(...isinya.map(i=>el_('li',i)));d.append(ul);}
-  const x=el_('tr');x.append(d);return [tr,x];});
- el.replaceChildren(tabel(['Toko','Varian','Kurang','Salesman'],rows));
- if(hit.length>30*v5lebih){const bt=el_('button',`Tampilkan lagi (${hit.length-30*v5lebih} toko)`,'ke');bt.type='button';bt.onclick=()=>{v5lebih++;dash.draw('v5-tabel');};el.append(bt);}});
-const pilih5=(cls,fn)=>{for(const b of document.querySelectorAll('.sm .'+cls))b.addEventListener('click',()=>{for(const c of document.querySelectorAll('.sm .'+cls))c.setAttribute('aria-pressed',c===b);fn(b.dataset[cls]);v5lebih=1;dash.draw('v5-tabel');});};
-pilih5('v',v=>{v5tab=v;document.getElementById('v5-saring').hidden=v!=='toko';});
-pilih5('s',v=>{v5saring=v;document.getElementById('cari5').value='';});
-document.getElementById('cari5').addEventListener('input',()=>{v5lebih=1;dash.draw('v5-tabel');});
+// Kejar EA 5 Varian: tampilan sederhana, saran order, export gambar
+let pilihan='';
+const SM=()=>Object.keys(CFG.ro);
+// salesman lama dipindahkan ke penggantinya
+const pemegang=n=>{const p=CFG.pasang.find(a=>a[0]===n);return p?p[1]:n;};
+const pendekSm=n=>String(n).split(/[ ,]+/)[0].toLowerCase().replace(/^./,c=>c.toUpperCase());
+function nama_(sku){const u=String(sku).toUpperCase();let m;
+ if(m=u.match(/^TS (?:SWT )?(DIABTX|CLASSIC|DIABETAMIL)(?: SWT)? \d+DX(\d+)SX/))return `TS ${m[1][0]+m[1].slice(1).toLowerCase()} ${m[2]}s`;
+ const g=u.match(/ (\d+)DX(\d+G)$/);
+ return u.replace(/ \d+(TPK|D)X\d+(ML|G)$/,'').replace(/[A-Z]+/g,w=>['TS','NS','RTD'].includes(w)?w:w[0]+w.slice(1).toLowerCase()).replace('Hi Lo','HiLo')+(g?' '+g[2].toLowerCase():'');}
+function data5(s){const v=v5toko(s),laku=new Map(eligible().map(i=>[i,0]));
+ for(const t of v5semua(s))for(const i of t.beli)if(laku.has(i))laku.set(i,laku.get(i)+1);
+ const urut=[...laku].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(a=>a[0]);
+ const semua=v.filter(t=>t.n===3||t.n===4).map(t=>({toko:t.toko,sm:pemegang(t.salesman),butuh:5-t.n,saran:urut.filter(i=>!t.beli.includes(i)).slice(0,3).map(nama_)}))
+  .sort((a,b)=>a.butuh-b.butuh||a.toko.localeCompare(b.toko));
+ const grup=[...d3.group(semua,t=>SM().includes(t.sm)?t.sm:'Lainnya')].sort((a,b)=>(a[0]==='Lainnya')-(b[0]==='Lainnya')||a[0].localeCompare(b[0]));
+ return {v,semua,grup};}
+function ringkas5(s,sm){const e=ea5(s),d=data5(s),v=sm?d.v.filter(t=>pemegang(t.salesman)===sm):d.v,n=k=>v.filter(t=>t.n===k).length,ach=v.filter(t=>t.n>=5).length,tg=sm?0:e.tg;
+ return {e,d,kartu:[['EA 5 VARIAN '+e.q.slice(0,2),tg?`${ach}/${tg}`:`${ach} toko`,tg?(ach>=tg?'tercapai':'kurang '+(tg-ach)):'sudah 5 varian',tg&&ach<tg?'merah':'hijau'],['TINGGAL +1 VARIAN',n(4)+' toko','paling cepat','hijau'],['TINGGAL +2 VARIAN',n(3)+' toko','','']]};}
+const sisaWaktu=e=>`Target EA: toko beli ≥5 varian item EA di ${e.q.slice(0,2)} (${e.dari}–${NM[Math.floor(idx(F.bulan)/3)*3%12+2]}).`;
+put('v5-judul',(el,{s})=>{el.textContent='Kejar EA 5 Varian '+ea5(s).q.slice(0,2);});
+put('v5-kartu',(el,{s})=>{el.replaceChildren(...ringkas5(s,pilihan).kartu.map(([a,b,c,w])=>{const d=el_('div',null,'k');d.append(el_('span',a),el_('b',b),el_('small',c,w));return d;}));});
+put('v5-chip',(el,{s})=>{const g=data5(s).grup.map(a=>a[0]).filter(x=>x!=='Lainnya'),ada=[...new Set([...SM(),...g])];
+ el.replaceChildren(...['',...ada].map(n=>{const b=el_('button',n?pendekSm(n):'Semua');b.type='button';b.setAttribute('aria-pressed',n===pilihan);b.onclick=()=>{pilihan=n;bersih();['v5-chip','v5-kartu','v5-daftar'].forEach(x=>dash.draw(x));};return b;}));
+ document.getElementById('ekspor-tiap').hidden=!!pilihan;});
+put('v5-daftar',(el,{s})=>{const g=data5(s).grup.filter(a=>!pilihan||a[0]===pilihan);
+ if(!g.length){el.replaceChildren(el_('p','Tidak ada toko yang tinggal 1–2 varian.','mut'));return;}
+ el.replaceChildren(...g.flatMap(([sm,list])=>[el_('h3',`👤 ${sm} · ${list.length} toko`),...list.map(t=>{const d=el_('div',null,'baris'),r=el_('div');
+  r.append(el_('span','+'+t.butuh,'lencana b'+t.butuh),document.createTextNode(` pilih ${t.butuh}: `));
+  t.saran.forEach((x,i)=>{if(i)r.append(' / ');r.append(el_(i<t.butuh?'strong':'span',x));});d.append(el_('b',t.toko),r);return d;})]));});
+
+// gambar export
+const LBR=780,SKALA=2,TEPI=36,KOL=290,MAKS=3400,HRF='-apple-system,Helvetica,Arial,sans-serif';
+const huruf=(c,u,t)=>{c.font=`${t?700:400} ${u}px ${HRF}`;};
+function bungkus(c,teks,lebar){const out=[];let b='';for(let w of String(teks).split(/\s+/)){const x=b?b+' '+w:w;if(c.measureText(x).width<=lebar){b=x;continue;}if(b)out.push(b);
+ while(c.measureText(w).width>lebar){let n=w.length;while(n>1&&c.measureText(w.slice(0,n)).width>lebar)n--;out.push(w.slice(0,n));w=w.slice(n);}b=w;}if(b)out.push(b);return out;}
+// susun kata saran; kembalikan posisi tiap potongan
+function susunSaran(c,t,lebar){const bag=[[`pilih ${t.butuh}:`,false]];t.saran.forEach((x,i)=>{const kata=x.split(' ');kata.forEach(k=>bag.push([k,i<t.butuh]));if(i<t.saran.length-1)bag.push(['/',false]);});
+ let x=40,y=0;const out=[];for(const [w,tb] of bag){huruf(c,15,tb);const l=c.measureText(w).width;if(x+l>lebar&&x>0){x=0;y+=21;}out.push([w,tb,x,y]);x+=l+c.measureText(' ').width;}
+ return {out,tinggi:y+21};}
+function kotak(c,x,y,w,h,r,isi,garis){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
+ if(isi){c.fillStyle=isi;c.fill();}if(garis){c.strokeStyle=garis;c.lineWidth=1;c.stroke();}}
+function halaman(s,sm){const {d,e,kartu}=ringkas5(s,sm),uk=document.createElement('canvas').getContext('2d'),grup=d.grup.filter(a=>!sm||a[0]===sm);
+ const blok=[];for(const [nm,list] of grup){let kepala=true;for(const t of list){huruf(uk,15,true);const n=bungkus(uk,t.toko,KOL-16),r=susunSaran(uk,t,LBR-2*TEPI-KOL);
+   blok.push({nm,t,n,r,kepala,h:Math.max(n.length*21,r.tinggi)+20});kepala=false;}}
+ const hal=[[]];let y=0;for(const b of blok){const h=b.h+(b.kepala?44:0);if(y+h>MAKS&&hal[hal.length-1].length){hal.push([]);y=0;b.kepala=true;}hal[hal.length-1].push(b);y+=b.h+(b.kepala?44:0);}
+ const pic=document.getElementById('pic').value.trim(),sd=document.querySelector('[data-draw=sd]').textContent;
+ return hal.map((isi,i)=>{const atas=i?100:244,tinggi=atas+isi.reduce((a,b)=>a+b.h+(b.kepala||b===isi[0]?44:0),0)+(isi.length?0:44)+70;
+  const cv=document.createElement('canvas');cv.width=LBR*SKALA;cv.height=tinggi*SKALA;const c=cv.getContext('2d');c.scale(SKALA,SKALA);c.textBaseline='top';
+  const tulis=(t,x,y,u,warna,tb)=>{huruf(c,u,tb);c.fillStyle=warna;c.fillText(t,x,y);};
+  c.fillStyle='#fff';c.fillRect(0,0,LBR,tinggi);
+  tulis(`Kejar EA 5 Varian ${e.q.slice(0,2)}`+(hal.length>1?` (${i+1}/${hal.length})`:''),TEPI,26,28,'#14612f',true);
+  tulis(`BCP Bone · data s.d. ${sd}`+(sm?` · ${sm}`:''),TEPI,62,14,'#6b7280');
+  if(pic){huruf(c,14,true);const l=c.measureText('PIC '+pic).width+28;kotak(c,LBR-TEPI-l,42,l,30,15,'#e6f4ea');tulis('PIC '+pic,LBR-TEPI-l+14,50,14,'#14612f',true);}
+  c.fillStyle='#1e7b45';c.fillRect(TEPI,88,LBR-2*TEPI,3);
+  if(!i){const w=(LBR-2*TEPI-24)/3;kartu.forEach(([a,b,k,wr],n)=>{const x=TEPI+n*(w+12);kotak(c,x,108,w,88,10,null,'#e5e7eb');tulis(a,x+14,120,12,'#6b7280');tulis(b,x+14,140,24,'#111827',true);tulis(k,x+14,172,13,wr==='merah'?'#c0262d':'#1e7b45',true);});
+   tulis('Saran = item paling laku yang belum dibeli toko. Huruf tebal = prioritas.',TEPI,212,13,'#4b5563');}
+  let y=atas;
+  if(!isi.length){tulis('Tidak ada toko yang tinggal 1–2 varian.',TEPI,y+10,15,'#4b5563');y+=44;}
+  for(const b of isi){if(b.kepala||b===isi[0]){kotak(c,TEPI,y+4,LBR-2*TEPI,34,6,'#f1f5f9');tulis('👤 '+b.nm,TEPI+12,y+13,15,'#374151',true);y+=44;}
+   b.n.forEach((l,k)=>tulis(l,TEPI,y+10+k*21,15,'#1f2937',true));const x=TEPI+KOL;
+   kotak(c,x,y+8,31,20,5,b.t.butuh===1?'#1e7b45':'#e5a00d');tulis('+'+b.t.butuh,x+7,y+11,13,'#fff',true);
+   for(const [w,tb,dx,dy] of b.r.out)tulis(w,x+dx,y+10+dy,15,tb?'#14612f':'#1f2937',tb);
+   y+=b.h;c.fillStyle='#e5e7eb';c.fillRect(TEPI,y-1,LBR-2*TEPI,1);}
+  if(i<hal.length-1)tulis('bersambung ke halaman berikutnya →',TEPI,y+10,13,'#6b7280');
+  tulis(sisaWaktu(e),TEPI,y+36,13,'#6b7280');
+  const nama=`Kejar EA 5 Varian ${e.q.slice(0,2)} - ${sm?pendekSm(sm):'Semua'}${hal.length>1?' '+(i+1):''}.png`;
+  return {cv,nama};});}
+function bersih(){document.getElementById('hasil').replaceChildren();document.getElementById('ekspor-pesan').textContent='';}
+async function ekspor(daftar){const n=now();if(!n)return;const pesan=document.getElementById('ekspor-pesan'),hasil=document.getElementById('hasil');bersih();pesan.textContent='Membuat gambar…';
+ try{const files=[];for(const sm of daftar)for(const {cv,nama} of halaman(n.s,sm)){const bl=await new Promise(r=>cv.toBlob(r,'image/png'));files.push(new File([bl],nama,{type:'image/png'}));}
+  const lihat=()=>{hasil.replaceChildren(...files.flatMap(f=>{const u=URL.createObjectURL(f),i=el_('img'),a=el_('a','Unduh '+f.name);i.src=u;i.alt=f.name;a.href=u;a.download=f.name;return [i,a];}));};
+  const bagi=async()=>{await navigator.share({files});};
+  lihat();pesan.textContent=`${files.length} gambar siap. Kalau menu bagikan tidak muncul, ketuk "Bagikan" atau tahan gambar lalu simpan.`;
+  if(navigator.canShare?.({files})){const b=el_('button','Bagikan');b.type='button';b.onclick=()=>bagi().catch(()=>{});hasil.prepend(b);await bagi().catch(()=>{});}
+ }catch(x){pesan.textContent='Gambar tidak bisa dibuat: '+x.message;}}
+document.getElementById('ekspor').addEventListener('click',()=>ekspor([pilihan]));
+document.getElementById('ekspor-tiap').addEventListener('click',()=>{const n=now();if(n)ekspor(data5(n.s).grup.map(a=>a[0]).filter(x=>x!=='Lainnya'));});
+const pic=document.getElementById('pic');try{pic.value=localStorage.getItem('pic-ea5')||'';}catch{}
+pic.addEventListener('input',()=>{bersih();try{localStorage.setItem('pic-ea5',pic.value);}catch{}});
+document.querySelector('[data-k=bulan]').addEventListener('change',bersih);
 
 // RO khusus monitoring ini, angka dari user
 const RO_SALESMAN=RO_SALESMAN_KARTU;
