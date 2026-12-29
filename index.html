@@ -102,7 +102,7 @@ html,body{margin:0;background:#0a1222;color:#eef2f8;font-family:var(--font-anthr
 .sm .kpis{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:0}
 .sm .kpis .card{grid-column:span 4}
 .sm .kpis .card{padding:4px 1px;text-align:center;font-size:9.5px;letter-spacing:0;border-radius:8px;overflow:hidden}
-.sm .kpis .big{font-size:15px;margin:2px 0 0;white-space:nowrap}.sm .kpis .card>.mut{display:block;font-size:10px}
+.sm .kpis .big{font-size:15px;margin:2px 0 0;white-space:nowrap}.sm .kpis .card>.mut{display:block;font-size:10px}.sm .kpis .mut i{font-style:normal;color:var(--color-fg-muted);font-size:9.5px;white-space:nowrap}
 .sm #ket-kpi{margin:4px 0;font-size:9.5px}
 .sm .card{padding:8px}.sm h2{margin:0 0 2px;font-size:11px}.sm #tren p{margin:0 0 2px}
 .sm th,.sm td{padding:4px 5px}.sm .tabs button,.sm .ke{padding:3px 9px;font-size:11px}
@@ -275,7 +275,7 @@ put('omset',(el,{x})=>{el.textContent=rp(x.om).replace('Rp','');});
 for(const [n,k,polos] of [['omp','p',true],['omn','n',false]]){
  const om=(s,m)=>d3.sum(fil(s).filter(r=>r.i===m&&!!r.polos===polos),r=>r.omset);
  put(n,(el,{s})=>{el.textContent=rp(om(s,idx(F.bulan))).replace('Rp','');});
- put(n+'ket',(el,{s,t})=>{const m=idx(F.bulan),tg=t?pnFil(m)?.[k]||0:0,c=tg?om(s,m)/tg:null;el.textContent=c==null?'':pc(c);tone(el,c,1);});}
+ put(n+'ket',(el,{s,t})=>{const m=idx(F.bulan),tg=t?pnFil(m)?.[k]||0:0,c=tg?om(s,m)/tg:null;el.textContent='';if(c==null)return;const i=document.createElement('i');i.textContent=' / '+rp(tg).replace('Rp','');el.append(pc(c),i);tone(el,c,1);});}
 put('capai',(el,{x})=>{el.textContent=x.tg?pc(x.capai):'';tone(el,x.capai,1);});
 put('yoy',(el,{x})=>{el.textContent=sg(x.yoy);tone(el,x.yoy,0);});
 put('ytd',(el,{x})=>{el.textContent=sg(x.ytd);tone(el,x.ytd,0);});
