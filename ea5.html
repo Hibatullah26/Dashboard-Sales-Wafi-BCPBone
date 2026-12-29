@@ -115,8 +115,8 @@ body,#awal{background:#fff;color:#1f2937}
 .sm #aksi #ekspor,.sm #hasil button{background:#1e7b45;color:#fff}.sm #aksi button[hidden]{display:none}
 .sm #hasil img{display:block;width:100%;border:1px solid #e5e7eb;margin-top:8px}.sm #hasil a{display:block;color:#14612f;padding:8px 0}
 .sm h3{font-size:14px;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin:14px 0 0}
-.sm .baris{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
-.sm .baris strong{color:#14612f}
+.sm .baris{padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.sm .baris b{display:block}.sm .baris .item{font-size:11.5px;color:#4b5563;margin-top:4px}.sm .baris strong{color:#14612f}
 .sm .lencana{display:inline-block;border-radius:5px;padding:0 6px;color:#fff;font-weight:700}.sm .b1{background:#1e7b45}.sm .b2{background:#e5a00d}
 .sm .card{border-radius:10px}.sm #upd button{color:#14612f}
 #ganti{color:#6b7280;border-color:#d1d5db}
@@ -135,7 +135,7 @@ body,#awal{background:#fff;color:#1f2937}
 <div id="chip" data-draw="v5-chip" data-source="penjualan ref_toko ref_item"></div>
 <div id="aksi"><button type="button" id="ekspor">📤 Export gambar</button><button type="button" id="ekspor-tiap">Satu file per salesman</button></div>
 <p id="ekspor-pesan" class="mut" role="status"></p><div id="hasil"></div>
-<p class="mut">Toko yang tinggal 1–2 varian lagi. Saran = item paling banyak dibeli toko lain di kuartal ini yang <b>belum dibeli</b> toko tersebut.</p>
+<p class="mut">Toko yang tinggal 1–2 varian lagi. Di bawah nama toko: semua item yang <b>belum masuk</b> di kuartal ini, urut dari yang paling banyak dibeli toko lain.</p>
 <div id="daftar" data-draw="v5-daftar" data-source="penjualan ref_toko ref_item"></div>
 <details class="card" id="upd"><summary>🔄 Update database</summary>
 <p class="mut">Pilih file rekap penjualan (.xlsb atau .xlsx, boleh berisi semua cabang). Halaman ini mengambil cabang BONE saja, membuang barang bonus dan akun internal, menyamakan nama toko dan item, lalu menampilkan ringkasannya. Data baru berubah setelah Anda ketuk Simpan.</p>
@@ -392,7 +392,7 @@ function nama_(sku){const u=String(sku).toUpperCase();let m;
 function data5(s){const v=v5toko(s),laku=new Map(eligible().map(i=>[i,0]));
  for(const t of v5semua(s))for(const i of t.beli)if(laku.has(i))laku.set(i,laku.get(i)+1);
  const urut=[...laku].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(a=>a[0]);
- const semua=v.filter(t=>t.n===3||t.n===4).map(t=>({toko:t.toko,sm:pemegang(t.salesman),butuh:5-t.n,saran:urut.filter(i=>!t.beli.includes(i)).slice(0,3).map(nama_)}))
+ const semua=v.filter(t=>t.n===3||t.n===4).map(t=>({toko:t.toko,sm:pemegang(t.salesman),butuh:5-t.n,saran:urut.filter(i=>!t.beli.includes(i)).map(nama_)}))
   .sort((a,b)=>a.butuh-b.butuh||a.toko.localeCompare(b.toko));
  const grup=[...d3.group(semua,t=>SM().includes(t.sm)?t.sm:'Lainnya')].sort((a,b)=>(a[0]==='Lainnya')-(b[0]==='Lainnya')||a[0].localeCompare(b[0]));
  return {v,semua,grup};}
@@ -406,24 +406,24 @@ put('v5-chip',(el,{s})=>{const g=data5(s).grup.map(a=>a[0]).filter(x=>x!=='Lainn
  document.getElementById('ekspor-tiap').hidden=!!pilihan;});
 put('v5-daftar',(el,{s})=>{const g=data5(s).grup.filter(a=>!pilihan||a[0]===pilihan);
  if(!g.length){el.replaceChildren(el_('p','Tidak ada toko yang tinggal 1–2 varian.','mut'));return;}
- el.replaceChildren(...g.flatMap(([sm,list])=>[el_('h3',`👤 ${sm} · ${list.length} toko`),...list.map(t=>{const d=el_('div',null,'baris'),r=el_('div');
-  r.append(el_('span','+'+t.butuh,'lencana b'+t.butuh),document.createTextNode(` pilih ${t.butuh}: `));
-  t.saran.forEach((x,i)=>{if(i)r.append(' / ');r.append(el_(i<t.butuh?'strong':'span',x));});d.append(el_('b',t.toko),r);return d;})]));});
+ el.replaceChildren(...g.flatMap(([sm,list])=>[el_('h3',`👤 ${sm} · ${list.length} toko`),...list.map(t=>{const d=el_('div',null,'baris'),n=el_('b'),r=el_('div',null,'item');
+  n.append(el_('span','+'+t.butuh,'lencana b'+t.butuh),' '+t.toko);r.append(`Belum masuk (${t.saran.length}), pilih ${t.butuh}: `);
+  t.saran.forEach((x,i)=>{if(i)r.append(' · ');r.append(el_(i<t.butuh?'strong':'span',x));});d.append(n,r);return d;})]));});
 
 // gambar export
-const LBR=780,SKALA=2,TEPI=36,KOL=290,MAKS=3400,HRF='-apple-system,Helvetica,Arial,sans-serif';
+const LBR=780,SKALA=2,TEPI=36,MAKS=3400,HRF='-apple-system,Helvetica,Arial,sans-serif';
 const huruf=(c,u,t)=>{c.font=`${t?700:400} ${u}px ${HRF}`;};
 function bungkus(c,teks,lebar){const out=[];let b='';for(let w of String(teks).split(/\s+/)){const x=b?b+' '+w:w;if(c.measureText(x).width<=lebar){b=x;continue;}if(b)out.push(b);
  while(c.measureText(w).width>lebar){let n=w.length;while(n>1&&c.measureText(w.slice(0,n)).width>lebar)n--;out.push(w.slice(0,n));w=w.slice(n);}b=w;}if(b)out.push(b);return out;}
-// susun kata saran; kembalikan posisi tiap potongan
-function susunSaran(c,t,lebar){const bag=[[`pilih ${t.butuh}:`,false]];t.saran.forEach((x,i)=>{const kata=x.split(' ');kata.forEach(k=>bag.push([k,i<t.butuh]));if(i<t.saran.length-1)bag.push(['/',false]);});
- let x=40,y=0;const out=[];for(const [w,tb] of bag){huruf(c,15,tb);const l=c.measureText(w).width;if(x+l>lebar&&x>0){x=0;y+=21;}out.push([w,tb,x,y]);x+=l+c.measureText(' ').width;}
- return {out,tinggi:y+21};}
+// susun daftar item; nama satu item tidak dipotong ke baris berikutnya
+function susunSaran(c,t,lebar){const bag=[[`Belum masuk (${t.saran.length}), pilih ${t.butuh}:`,false]];t.saran.forEach((x,i)=>bag.push([x+(i<t.saran.length-1?'  ·':''),i<t.butuh]));
+ let x=0,y=0;const out=[];for(const [w,tb] of bag){huruf(c,13,tb);const l=c.measureText(w).width;if(x+l>lebar&&x>0){x=0;y+=18;}out.push([w,tb,x,y]);x+=l+7;}
+ return {out,tinggi:y+18};}
 function kotak(c,x,y,w,h,r,isi,garis){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
  if(isi){c.fillStyle=isi;c.fill();}if(garis){c.strokeStyle=garis;c.lineWidth=1;c.stroke();}}
 function halaman(s,sm){const {d,e,kartu}=ringkas5(s,sm),uk=document.createElement('canvas').getContext('2d'),grup=d.grup.filter(a=>!sm||a[0]===sm);
- const blok=[];for(const [nm,list] of grup){let kepala=true;for(const t of list){huruf(uk,15,true);const n=bungkus(uk,t.toko,KOL-16),r=susunSaran(uk,t,LBR-2*TEPI-KOL);
-   blok.push({nm,t,n,r,kepala,h:Math.max(n.length*21,r.tinggi)+20});kepala=false;}}
+ const blok=[];for(const [nm,list] of grup){let kepala=true;for(const t of list){huruf(uk,15,true);const n=bungkus(uk,t.toko,LBR-2*TEPI-42),r=susunSaran(uk,t,LBR-2*TEPI);
+   blok.push({nm,t,n,r,kepala,h:n.length*21+r.tinggi+22});kepala=false;}}
  const hal=[[]];let y=0;for(const b of blok){const h=b.h+(b.kepala?44:0);if(y+h>MAKS&&hal[hal.length-1].length){hal.push([]);y=0;b.kepala=true;}hal[hal.length-1].push(b);y+=b.h+(b.kepala?44:0);}
  const pic=document.getElementById('pic').value.trim(),sd=document.querySelector('[data-draw=sd]').textContent;
  return hal.map((isi,i)=>{const atas=i?100:244,tinggi=atas+isi.reduce((a,b)=>a+b.h+(b.kepala||b===isi[0]?44:0),0)+(isi.length?0:44)+70;
@@ -435,13 +435,13 @@ function halaman(s,sm){const {d,e,kartu}=ringkas5(s,sm),uk=document.createElemen
   if(pic){huruf(c,14,true);const l=c.measureText('PIC '+pic).width+28;kotak(c,LBR-TEPI-l,42,l,30,15,'#e6f4ea');tulis('PIC '+pic,LBR-TEPI-l+14,50,14,'#14612f',true);}
   c.fillStyle='#1e7b45';c.fillRect(TEPI,88,LBR-2*TEPI,3);
   if(!i){const w=(LBR-2*TEPI-24)/3;kartu.forEach(([a,b,k,wr],n)=>{const x=TEPI+n*(w+12);kotak(c,x,108,w,88,10,null,'#e5e7eb');tulis(a,x+14,120,12,'#6b7280');tulis(b,x+14,140,24,'#111827',true);tulis(k,x+14,172,13,wr==='merah'?'#c0262d':'#1e7b45',true);});
-   tulis('Saran = item paling laku yang belum dibeli toko. Huruf tebal = prioritas.',TEPI,212,13,'#4b5563');}
+   tulis('Semua item yang belum masuk, urut dari paling laku. Huruf tebal = prioritas.',TEPI,212,13,'#4b5563');}
   let y=atas;
   if(!isi.length){tulis('Tidak ada toko yang tinggal 1–2 varian.',TEPI,y+10,15,'#4b5563');y+=44;}
   for(const b of isi){if(b.kepala||b===isi[0]){kotak(c,TEPI,y+4,LBR-2*TEPI,34,6,'#f1f5f9');tulis('👤 '+b.nm,TEPI+12,y+13,15,'#374151',true);y+=44;}
-   b.n.forEach((l,k)=>tulis(l,TEPI,y+10+k*21,15,'#1f2937',true));const x=TEPI+KOL;
-   kotak(c,x,y+8,31,20,5,b.t.butuh===1?'#1e7b45':'#e5a00d');tulis('+'+b.t.butuh,x+7,y+11,13,'#fff',true);
-   for(const [w,tb,dx,dy] of b.r.out)tulis(w,x+dx,y+10+dy,15,tb?'#14612f':'#1f2937',tb);
+   kotak(c,TEPI,y+9,31,20,5,b.t.butuh===1?'#1e7b45':'#e5a00d');tulis('+'+b.t.butuh,TEPI+7,y+12,13,'#fff',true);
+   b.n.forEach((l,k)=>tulis(l,TEPI+42,y+11+k*21,15,'#1f2937',true));
+   for(const [w,tb,dx,dy] of b.r.out)tulis(w,TEPI+dx,y+14+b.n.length*21+dy,13,tb?'#14612f':'#4b5563',tb);
    y+=b.h;c.fillStyle='#e5e7eb';c.fillRect(TEPI,y-1,LBR-2*TEPI,1);}
   if(i<hal.length-1)tulis('bersambung ke halaman berikutnya →',TEPI,y+10,13,'#6b7280');
   tulis(sisaWaktu(e),TEPI,y+36,13,'#6b7280');
