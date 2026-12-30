@@ -136,7 +136,7 @@ body,#awal{background:#fff;color:#1f2937}
 <div id="chip" data-draw="v5-chip" data-source="penjualan ref_toko ref_item"></div>
 <div id="aksi"><button type="button" id="ekspor-xlsx">📊 Export Excel (ceklis A4)</button><button type="button" id="ekspor-cek">🖨️ PDF ceklis A4 (siap print)</button><button type="button" id="ekspor-pdf">📄 Export PDF</button><button type="button" id="ekspor">🖼️ Export gambar</button><label id="lbl-pisah"><input type="checkbox" id="pisah"> Pisahkan file per salesman</label></div>
 <p id="ekspor-pesan" class="mut" role="status"></p><div id="hasil"></div>
-<p class="mut">Toko yang tinggal 1–2 varian lagi. Di bawah nama toko: semua item yang <b>belum masuk</b> di kuartal ini. Yang tebal hijau = prioritas (paling banyak dibeli toko lain).</p>
+<p class="mut">Toko yang tinggal 1–2 varian lagi. Di bawah nama toko: semua item yang <b>belum masuk</b> di kuartal ini. Yang tebal hijau = rekomendasi (NS RTD, TS Diabtx 25/50, TS Classic 25/50).</p>
 <div id="daftar" data-draw="v5-daftar" data-source="penjualan ref_toko ref_item"></div>
 <details class="card" id="upd"><summary>🔄 Update database</summary>
 <p class="mut">Pilih file rekap penjualan (.xlsb atau .xlsx, boleh berisi semua cabang). Halaman ini mengambil cabang BONE saja, membuang barang bonus dan akun internal, menyamakan nama toko dan item, lalu menampilkan ringkasannya. Data baru berubah setelah Anda ketuk Simpan.</p>
@@ -392,7 +392,9 @@ function nama_(sku){const u=String(sku).toUpperCase();let m;
  return u.replace(/ \d+(TPK|D)X\d+(ML|G)$/,'').replace(/[A-Z]+/g,w=>['TS','NS','RTD'].includes(w)?w:w[0]+w.slice(1).toLowerCase()).replace('Hi Lo','HiLo')+(g?' '+g[2].toLowerCase():'');}
 const singkat=sku=>nama_(sku).replace('Almond Drink ','').replace('Oat Drink ','').replace(/(\d)g$/,'$1');
 const KOLOM=[u=>/^TS (SWT|DIABETAMIL|CLASSIC|DIABTX)/.test(u),u=>u.startsWith('HI LO'),u=>u.startsWith('NS '),()=>true];
-function perKolom(saran,butuh){const k=[[],[],[],[]];saran.forEach((i,n)=>k[KOLOM.findIndex(f=>f(i.toUpperCase()))].push({nama:singkat(i),utama:n<butuh}));return k;}
+// item rekomendasi dari user: semua NS RTD, TS Diabtx 25s/50s, TS Classic 25s/50s
+const rekom=i=>/^(NS RTD|TS (DIABTX|CLASSIC) (25|50)S)/i.test(singkat(i));
+function perKolom(saran,butuh){const k=[[],[],[],[]];saran.forEach((i,n)=>k[KOLOM.findIndex(f=>f(i.toUpperCase()))].push({nama:singkat(i),utama:rekom(i)}));return k;}
 function data5(s){const v=v5toko(s),laku=new Map(eligible().map(i=>[i,0]));
  for(const t of v5semua(s))for(const i of t.beli)if(laku.has(i))laku.set(i,laku.get(i)+1);
  const urut=[...laku].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(a=>a[0]);
@@ -439,7 +441,7 @@ function susun(s,sm){const {d,e,kartu}=ringkas5(s,sm),uk=document.createElement(
   if(pic){huruf(c,14,true);const l=c.measureText('PIC '+pic).width+28;kotak(c,LBR-TEPI-l,42,l,30,15,'#e6f4ea');tulis('PIC '+pic,LBR-TEPI-l+14,50,14,'#14612f',true);}
   c.fillStyle='#1e7b45';c.fillRect(TEPI,88,LBR-2*TEPI,3);
   if(!i){const w=(LBR-2*TEPI-24)/3;kartu.forEach(([a,b,k,wr],n)=>{const x=TEPI+n*(w+12);kotak(c,x,108,w,88,10,null,'#e5e7eb');tulis(a,x+14,120,12,'#6b7280');tulis(b,x+14,140,24,'#111827',true);tulis(k,x+14,172,13,wr==='merah'?'#c0262d':'#1e7b45',true);});
-   tulis('Item yang belum masuk di kuartal ini. Huruf tebal hijau = prioritas.',TEPI,212,13,'#4b5563');}
+   tulis('Item yang belum masuk di kuartal ini. Huruf tebal hijau = rekomendasi.',TEPI,212,13,'#4b5563');}
   let y=i?100:244;
   if(!isi.length)tulis('Tidak ada toko yang tinggal 1–2 varian.',TEPI,y+10,15,'#4b5563');
   for(const b of isi){if(b.kepala){kotak(c,TEPI,y+4,LBR-2*TEPI,34,6,'#f1f5f9');tulis(b.nm,TEPI+12,y+13,15,'#374151',true);y+=44;}
@@ -489,7 +491,7 @@ function ceklisPdf(daftar,s){const semua=daftar.map(sm=>({sm,...isiCeklis(s,sm)}
    const bawah=MULAI+isi.length*th;
    tulis(`Ceklis EA 5 Varian ${e.q} - ${sm}`+(hal>1?` (${p+1}/${hal})`:''),X,22,22,true,'#14612f');
    tulis(`Data s.d. ${sd}${pic?' · PIC '+pic:''} · ${n} toko sudah masuk 2-4 varian`,X,52,12,false,'#404040');
-   tulis('Abu centang = sudah masuk, kuning = prioritas. Coret kotak jika sudah masuk.',X,66-1,10,false,'#404040');
+   tulis('Abu centang = sudah masuk, kuning = rekomendasi. Coret kotak jika sudah masuk.',X,66-1,10,false,'#404040');
    kotakisi(X,ATAS,kanan-X,HG+HI,'#e8eef5');
    tengah('Toko',X+LT/2,ATAS+(HG+HI)/2-6,13,true);tengah('Kurang',X+LT+LK/2,ATAS+(HG+HI)/2-6,10,true);
    const garisV=[X,X+LT,X+LT+LK],garisItem=[];let k=0;
@@ -497,7 +499,7 @@ function ceklisPdf(daftar,s){const semua=daftar.map(sm=>({sm,...isiCeklis(s,sm)}
     g.forEach((nm,j)=>{const t=singkat(nm);let u=12;huruf(c,u,true);while(u>8&&c.measureText(t).width>HI-8){u--;huruf(c,u,true);}
      c.fillStyle='#000000';c.teksTegak(t,x+j*LI+LI/2+u*.35,ATAS+HG+HI-5);if(j)garisItem.push(x+j*LI);});
     k+=g.length;garisV.push(X+LT+LK+k*LI);});
-   isi.forEach((t,r)=>{const y=MULAI+r*th,butuh=5-t.n,prio=urut.filter(i=>!t.beli.includes(i)).slice(0,butuh);
+   isi.forEach((t,r)=>{const y=MULAI+r*th,butuh=5-t.n,prio=item.filter(i=>!t.beli.includes(i)&&rekom(i));
     item.forEach((i,j)=>{const x=X+LT+LK+j*LI;if(t.beli.includes(i)){kotakisi(x,y,LI,th,'#bfbfbf');c.centang(x+LI/2,y+th/2);}else if(prio.includes(i))kotakisi(x,y,LI,th,'#fff2b3');});
     const u=th>=26?12:th>=23?10:9;huruf(c,u,false);const brs=bungkus(c,t.toko,LT-8).slice(0,2);
     brs.forEach((l,i)=>tulis(l,X+4,y+(th-brs.length*(u+1))/2+i*(u+1)+1,u,false));
@@ -540,11 +542,11 @@ function ceklis(s,sm){const {e,grup,item,urut,toko}=isiCeklis(s,sm);
  const br=(r,t,isi)=>baris.push(`<row r="${r}" ht="${t}" customHeight="1">${isi}</row>`);
  const sd=document.querySelector('[data-draw=sd]').textContent,pic=document.getElementById('pic').value.trim();
  br(1,20,sel(0,1,`Ceklis EA 5 Varian ${e.q} - ${sm}`,1));
- br(2,24,sel(0,2,`Data s.d. ${sd}${pic?' · PIC '+pic:''} · ${toko.length} toko sudah masuk 2-4 varian. Abu ✓ = sudah masuk, kuning = prioritas. Coret kotak jika sudah masuk.`,2).replace('s="2"','s="2"'));
+ br(2,24,sel(0,2,`Data s.d. ${sd}${pic?' · PIC '+pic:''} · ${toko.length} toko sudah masuk 2-4 varian. Abu ✓ = sudah masuk, kuning = rekomendasi. Coret kotak jika sudah masuk.`,2).replace('s="2"','s="2"'));
  let k=2;const NMG=['TS Sweetener','HiLo','NS RTD','TS RTD'];let g3=sel(0,3,'Toko',3)+sel(1,3,'Kurang',3),g4=sel(0,4,'',3)+sel(1,4,'',3);
  grup.forEach((g,n)=>{if(!g.length)return;g.forEach((i,j)=>{g3+=sel(k+j,3,j?'':NMG[n],3);g4+=sel(k+j,4,singkat(i),4);});if(g.length>1)gabung.push(`${kol_(k)}3:${kol_(k+g.length-1)}3`);k+=g.length;});
  br(3,15,g3);br(4,108,g4);
- toko.forEach((t,n)=>{const r=5+n,butuh=5-t.n,prio=urut.filter(i=>!t.beli.includes(i)).slice(0,butuh);
+ toko.forEach((t,n)=>{const r=5+n,butuh=5-t.n,prio=item.filter(i=>!t.beli.includes(i)&&rekom(i));
   br(r,22,sel(0,r,t.toko,5)+sel(1,r,'+'+butuh,6)+item.map((i,j)=>t.beli.includes(i)?sel(2+j,r,'✓',7):sel(2+j,r,'',prio.includes(i)?9:8)).join(''));});
  if(!toko.length)br(5,22,sel(0,5,'Tidak ada toko',5));
  const xml=`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="4" topLeftCell="B5" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols><col min="1" max="1" width="30" customWidth="1"/><col min="2" max="2" width="6" customWidth="1"/><col min="3" max="${item.length+2}" width="3.6" customWidth="1"/></cols><sheetData>${baris.join('')}</sheetData><mergeCells count="${gabung.length}">${gabung.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells><printOptions horizontalCentered="1"/><pageMargins left="0.2" right="0.2" top="0.25" bottom="0.35" header="0.1" footer="0.15"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="${toko.length>30?2:1}"/><headerFooter><oddFooter>&amp;R&amp;8Halaman &amp;P/&amp;N</oddFooter></headerFooter></worksheet>`;
