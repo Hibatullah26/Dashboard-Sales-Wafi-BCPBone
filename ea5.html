@@ -112,7 +112,7 @@ body,#awal{background:#fff;color:#1f2937}
 .sm #chip button[aria-pressed=true]{background:#1e7b45;border-color:#1e7b45;color:#fff}
 .sm #aksi{display:flex;flex-wrap:wrap;gap:8px}
 .sm #aksi button,.sm #hasil button{font:inherit;font-weight:600;border:1px solid #1e7b45;border-radius:10px;padding:11px 14px;background:#fff;color:#14612f}
-.sm #aksi #ekspor-xlsx,.sm #aksi #ekspor-pdf,.sm #hasil button{background:#1e7b45;color:#fff}.sm #aksi button[hidden]{display:none}
+.sm #aksi #ekspor-cek,.sm #aksi #ekspor-xlsx,.sm #aksi #ekspor-pdf,.sm #hasil button{background:#1e7b45;color:#fff}.sm #aksi button[hidden]{display:none}
 .sm #hasil img{display:block;width:100%;border:1px solid #e5e7eb;margin-top:8px}.sm #hasil a{display:block;color:#14612f;padding:8px 0}
 .sm h3{font-size:14px;background:#f1f5f9;border-radius:8px;padding:8px 10px;margin:14px 0 0}
 .sm .baris{padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
@@ -134,7 +134,7 @@ body,#awal{background:#fff;color:#1f2937}
 <input id="pic" type="text" placeholder="Nama PIC" aria-label="Nama PIC" autocomplete="off"></div>
 <div id="kartu" data-draw="v5-kartu" data-source="penjualan ref_toko ref_item target_ea5"></div>
 <div id="chip" data-draw="v5-chip" data-source="penjualan ref_toko ref_item"></div>
-<div id="aksi"><button type="button" id="ekspor-xlsx">📊 Export Excel (ceklis A4)</button><button type="button" id="ekspor-pdf">📄 Export PDF</button><button type="button" id="ekspor">🖼️ Export gambar</button><label id="lbl-pisah"><input type="checkbox" id="pisah"> Pisahkan file per salesman</label></div>
+<div id="aksi"><button type="button" id="ekspor-xlsx">📊 Export Excel (ceklis A4)</button><button type="button" id="ekspor-cek">🖨️ PDF ceklis A4 (siap print)</button><button type="button" id="ekspor-pdf">📄 Export PDF</button><button type="button" id="ekspor">🖼️ Export gambar</button><label id="lbl-pisah"><input type="checkbox" id="pisah"> Pisahkan file per salesman</label></div>
 <p id="ekspor-pesan" class="mut" role="status"></p><div id="hasil"></div>
 <p class="mut">Toko yang tinggal 1–2 varian lagi. Di bawah nama toko: semua item yang <b>belum masuk</b> di kuartal ini. Yang tebal hijau = prioritas (paling banyak dibeli toko lain).</p>
 <div id="daftar" data-draw="v5-daftar" data-source="penjualan ref_toko ref_item"></div>
@@ -463,6 +463,8 @@ function penaPdf(){const uk=document.createElement('canvas').getContext('2d'),op
   arcTo(x1,y1,x2,y2,r){const a=[kini[0]-x1,kini[1]-y1],b=[x2-x1,y2-y1],la=Math.hypot(...a),lb=Math.hypot(...b),p=[x1+a[0]/la*r,y1+a[1]/la*r],q=[x1+b[0]/lb*r,y1+b[1]/lb*r],K=.5523,m=(s,t)=>[s[0]+(t[0]-s[0])*K,s[1]+(t[1]-s[1])*K],c1=m(p,[x1,y1]),c2=m(q,[x1,y1]);
    jalur.push(`${f(p[0])} ${Y(p[1])} l`,`${f(c1[0])} ${Y(c1[1])} ${f(c2[0])} ${Y(c2[1])} ${f(q[0])} ${Y(q[1])} c`);kini=q;},
   closePath(){jalur.push('h');},fill(){op.push(`${w(c.fillStyle)} rg ${jalur.join(' ')} f`);},stroke(){op.push(`${w(c.strokeStyle)} RG ${c.lineWidth} w ${jalur.join(' ')} S`);},
+  teksTegak(t,x,y){const [,tebal,u]=c.font.match(/(\d+) (\d+)px/);op.push(`BT /F${tebal==='700'?2:1} ${u} Tf ${w(c.fillStyle)} rg 0 1 -1 0 ${f(x)} ${Y(y)} Tm (${ansi(t)}) Tj ET`);},
+  centang(x,y){op.push(`0.25 0.25 0.25 RG 1.6 w ${f(x-5)} ${Y(y)} m ${f(x-1.5)} ${Y(y+4)} l ${f(x+6)} ${Y(y-5)} l S`);},
   isi:()=>op.join('\n')};
  return c;}
 function pdf({nama,gambar}){const A=[595.28,841.89],sk=(A[0]/LBR).toFixed(5),obj=['<< /Type /Catalog /Pages 2 0 R >>','',
@@ -473,6 +475,41 @@ function pdf({nama,gambar}){const A=[595.28,841.89],sk=(A[0]/LBR).toFixed(5),obj
  let out='%PDF-1.4\n';const pos=obj.map((o,i)=>{const p=out.length;out+=`${i+1} 0 obj\n${o}\nendobj\n`;return p;}),x=out.length;
  out+=`xref\n0 ${obj.length+1}\n0000000000 65535 f \n${pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${obj.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF`;
  return new File([out],nama+'.pdf',{type:'application/pdf'});}
+// PDF ceklis A4 siap print: tata letak sama dengan Excel, tiap salesman maksimal 2 halaman
+function ceklisPdf(daftar,s){const semua=daftar.map(sm=>({sm,...isiCeklis(s,sm)})),ada=semua.filter(l=>l.toko.length),lembar=ada.length?ada:semua.slice(0,1);
+ const sd=document.querySelector('[data-draw=sd]').textContent,pic=document.getElementById('pic').value.trim(),gambar=[];
+ const X=22,LT=200,LK=40,ATAS=78,HG=22,HI=146,MULAI=ATAS+HG+HI,RUANG=TGI-36-MULAI,NMG=['TS Sweetener','HiLo','NS RTD','TS RTD'];
+ for(const {sm,e,grup,item,urut,toko} of lembar){const n=toko.length,satu=n*24<=RUANG;
+  const th=Math.max(20,Math.min(30,Math.floor(RUANG/Math.max(1,satu?n:Math.ceil(n/2))))),per=Math.floor(RUANG/th),hal=Math.max(1,Math.ceil(n/per));
+  const LI=(LBR-2*X-LT-LK)/item.length,kanan=X+LT+LK+LI*item.length;
+  for(let p=0;p<hal;p++){const isi=toko.slice(p*per,(p+1)*per),urutan=gambar.length;gambar.push(c=>{
+   const kotakisi=(x,y,l,t,w)=>{c.fillStyle=w;c.fillRect(x,y,l,t);};
+   const tulis=(t,x,y,u,tb,w='#000000')=>{huruf(c,u,tb);c.fillStyle=w;c.fillText(t,x,y);};
+   const tengah=(t,x,y,u,tb)=>{huruf(c,u,tb);tulis(t,x-c.measureText(t).width/2,y,u,tb);};
+   const bawah=MULAI+isi.length*th;
+   tulis(`Ceklis EA 5 Varian ${e.q} - ${sm}`+(hal>1?` (${p+1}/${hal})`:''),X,22,22,true,'#14612f');
+   tulis(`Data s.d. ${sd}${pic?' · PIC '+pic:''} · ${n} toko sudah masuk 2-4 varian`,X,52,12,false,'#404040');
+   tulis('Abu centang = sudah masuk, kuning = prioritas. Coret kotak jika sudah masuk.',X,66-1,10,false,'#404040');
+   kotakisi(X,ATAS,kanan-X,HG+HI,'#e8eef5');
+   tengah('Toko',X+LT/2,ATAS+(HG+HI)/2-6,13,true);tengah('Kurang',X+LT+LK/2,ATAS+(HG+HI)/2-6,10,true);
+   const garisV=[X,X+LT,X+LT+LK],garisItem=[];let k=0;
+   grup.forEach((g,gi)=>{if(!g.length)return;const x=X+LT+LK+k*LI;tengah(NMG[gi],x+g.length*LI/2,ATAS+6,11,true);
+    g.forEach((nm,j)=>{const t=singkat(nm);let u=12;huruf(c,u,true);while(u>8&&c.measureText(t).width>HI-8){u--;huruf(c,u,true);}
+     c.fillStyle='#000000';c.teksTegak(t,x+j*LI+LI/2+u*.35,ATAS+HG+HI-5);if(j)garisItem.push(x+j*LI);});
+    k+=g.length;garisV.push(X+LT+LK+k*LI);});
+   isi.forEach((t,r)=>{const y=MULAI+r*th,butuh=5-t.n,prio=urut.filter(i=>!t.beli.includes(i)).slice(0,butuh);
+    item.forEach((i,j)=>{const x=X+LT+LK+j*LI;if(t.beli.includes(i)){kotakisi(x,y,LI,th,'#bfbfbf');c.centang(x+LI/2,y+th/2);}else if(prio.includes(i))kotakisi(x,y,LI,th,'#fff2b3');});
+    const u=th>=26?12:th>=23?10:9;huruf(c,u,false);const brs=bungkus(c,t.toko,LT-8).slice(0,2);
+    brs.forEach((l,i)=>tulis(l,X+4,y+(th-brs.length*(u+1))/2+i*(u+1)+1,u,false));
+    tengah('+'+butuh,X+LT+LK/2,y+th/2-6,13,true);});
+   if(!n)tulis('Tidak ada toko yang sudah masuk 2-4 varian.',X,MULAI+10,13,false);
+   const garis='#707070';
+   for(const x of garisV)kotakisi(x-.5,ATAS,1,bawah-ATAS,garis);
+   for(const x of garisItem)kotakisi(x-.5,ATAS+HG,1,bawah-ATAS-HG,garis);
+   kotakisi(X+LT+LK,ATAS+HG,kanan-X-LT-LK,1,garis);kotakisi(X,ATAS,kanan-X,1,garis);
+   for(let r=0;r<=isi.length;r++)kotakisi(X,MULAI+r*th,kanan-X,1,garis);
+   const no=`Halaman ${urutan+1}/${gambar.length}`;huruf(c,10,false);tulis(no,kanan-c.measureText(no).width,TGI-26,10,false,'#404040');});}}
+ return pdf({nama:`Ceklis EA 5 Varian ${lembar[0].e.q.slice(0,2)} - ${lembar.length>1?'Semua':pendekSm(lembar[0].sm)}`,gambar});}
 // Excel ceklis A4: toko ke bawah, item ke samping; toko yang sudah masuk 2-4 varian
 const crcTab=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^(n>>>1):n>>>1;return n>>>0;});
 function zipSimpan(files){const enc=new TextEncoder(),bagian=[],pusat=[];let pos=0;
@@ -490,12 +527,14 @@ const GAYA=(()=>{const xf=(font,fill,border,al)=>`<xf numFmtId="0" fontId="${fon
  const g='style="thin"><color rgb="FF808080"/>';
  return `<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="6">${font(10,0,'000000')}${font(14,1,'14612F')}${font(8,0,'404040')}${font(8,1,'000000')}${font(8,0,'000000')}${font(10,1,'000000')}</fonts><fills count="5"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${isi('E8EEF5')}${isi('BFBFBF')}${isi('FFF2B3')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left ${g}</left><right ${g}</right><top ${g}</top><bottom ${g}</bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>${xf(1,0,0,'')}${xf(2,0,0,'')}${xf(3,2,1,'horizontal="center" wrapText="1"')}${xf(3,2,1,'horizontal="center" textRotation="90" wrapText="1"')}${xf(4,0,1,'wrapText="1"')}${xf(5,0,1,'horizontal="center"')}${xf(2,3,1,'horizontal="center"')}${xf(0,0,1,'horizontal="center"')}${xf(0,4,1,'horizontal="center"')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;})();
 const milik=t=>{const n=pemegang(t.salesman);return SM().includes(n)?n:'Lainnya';};
-function ceklis(s,sm){const d=data5(s),e=ea5(s),laku=new Map(eligible().map(i=>[i,0]));
+function isiCeklis(s,sm){const d=data5(s),e=ea5(s),laku=new Map(eligible().map(i=>[i,0]));
  for(const t of v5semua(s))for(const i of t.beli)if(laku.has(i))laku.set(i,laku.get(i)+1);
  const grup=KOLOM.map(()=>[]);for(const i of eligible())grup[KOLOM.findIndex(f=>f(i.toUpperCase()))].push(i);
  for(const g of grup)g.sort((a,b)=>singkat(a).localeCompare(singkat(b),'id',{numeric:true}));
  const item=grup.flat(),urut=[...item].sort((a,b)=>laku.get(b)-laku.get(a));
  const toko=d.v.filter(t=>milik(t)===sm&&t.n>=2&&t.n<=4).sort((a,b)=>b.n-a.n||a.toko.localeCompare(b.toko));
+ return {e,grup,item,urut,toko};}
+function ceklis(s,sm){const {e,grup,item,urut,toko}=isiCeklis(s,sm);
  const akhir=kol_(item.length+1),baris=[],gabung=[`A1:${akhir}1`,`A2:${akhir}2`,'A3:A4','B3:B4'];
  const sel=(k,r,v,g)=>`<c r="${kol_(k)}${r}" s="${g}"${v===''?'/>':typeof v==='number'?`><v>${v}</v></c>`:` t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`}`;
  const br=(r,t,isi)=>baris.push(`<row r="${r}" ht="${t}" customHeight="1">${isi}</row>`);
@@ -523,14 +562,16 @@ function excel(daftar,s){const semua=daftar.map(sm=>ceklis(s,sm)),isi=semua.filt
 function bersih(){document.getElementById('hasil').replaceChildren();document.getElementById('ekspor-pesan').textContent='';}
 async function ekspor(jenis){const n=now();if(!n)return;const pesan=document.getElementById('ekspor-pesan'),hasil=document.getElementById('hasil');bersih();pesan.textContent='Membuat file…';
  try{const pisah=!pilihan&&document.getElementById('pisah').checked,semuaSm=[...SM().slice().sort(),'Lainnya'];
-  const daftar=pisah?(jenis==='xlsx'?semuaSm:data5(n.s).grup.map(a=>a[0]).filter(x=>x!=='Lainnya')):[pilihan];
+  const daftar=pisah?(jenis==='xlsx'||jenis==='cek'?semuaSm:data5(n.s).grup.map(a=>a[0]).filter(x=>x!=='Lainnya')):[pilihan];
   const files=[];if(jenis==='xlsx'){if(pisah)for(const sm of daftar){if(ceklis(n.s,sm).n)files.push(excel([sm],n.s));}else files.push(excel(pilihan?[pilihan]:semuaSm,n.s));}
-  else for(const sm of daftar){const h_=susun(n.s,sm);if(jenis==='pdf')files.push(pdf(h_));else files.push(...await png(h_));}
+  else if(jenis==='cek'){if(pisah)for(const sm of daftar){if(isiCeklis(n.s,sm).toko.length)files.push(ceklisPdf([sm],n.s));}else files.push(ceklisPdf(pilihan?[pilihan]:semuaSm,n.s));}
+   else for(const sm of daftar){const h_=susun(n.s,sm);if(jenis==='pdf')files.push(pdf(h_));else files.push(...await png(h_));}
   hasil.replaceChildren(...files.flatMap(f=>{const u=URL.createObjectURL(f),a=el_('a','Unduh '+f.name);a.href=u;a.download=f.name;if(jenis!=='png')return [a];const i=el_('img');i.src=u;i.alt=f.name;return [i,a];}));
   pesan.textContent=`${files.length} file siap. Kalau menu bagikan tidak muncul, ketuk "Bagikan" atau "Unduh".`;
   if(navigator.canShare?.({files})){const bagi=()=>navigator.share({files}).catch(()=>{}),b=el_('button','Bagikan');b.type='button';b.onclick=bagi;hasil.prepend(b);await bagi();}
  }catch(x){pesan.textContent='File tidak bisa dibuat: '+x.message;}}
 document.getElementById('ekspor-xlsx').addEventListener('click',()=>ekspor('xlsx'));
+document.getElementById('ekspor-cek').addEventListener('click',()=>ekspor('cek'));
 document.getElementById('ekspor-pdf').addEventListener('click',()=>ekspor('pdf'));
 document.getElementById('ekspor').addEventListener('click',()=>ekspor('png'));
 document.getElementById('pisah').addEventListener('change',bersih);
